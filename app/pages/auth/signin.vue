@@ -2,28 +2,44 @@
 Sign In Page
 
 	Packages used:
-	- @lucide/vue:
-		- URL: https://lucide.dev/docs/vue/
-		- used for icons in the form (eye, eye-off, loader)
+	- @nuxt/ui:
+		- URL: https://ui.nuxt.com/docs/components/form
+		- UForm, UFormField, UInput, UButton, UAlert, UCheckbox and icons
+		- icons: install @iconify-json/lucide, @iconify-json/simple-icons and
+		  @iconify-json/logos so they are bundled locally
 	- zod:
 		- URL: https://www.npmjs.com/package/zod
-		- used for schema validation
-	- @nuxt/schema:
-		- URL: https://nuxt.com/docs/api/composables/define-page-meta
-		- used for defining page metadata
+		- schema validation (UForm accepts Zod schemas directly)
 -->
 <script lang="ts" setup>
-// Schema for validation
-// import * as z from "zod";
-
-import { Eye, EyeOff, Loader2 } from '@lucide/vue';
+import * as z from "zod";
+import type { FormSubmitEvent } from "@nuxt/ui";
 import logo from "~/assets/images/menow-logo.svg";
+
 definePageMeta({
 	layout: "auth",
-	title: "Sign In",
+	// middleware: "guest", // optional: redirect logged-in users away from this page
 });
 
-const loginInput = ref({
+useSeoMeta({
+	title: "Log in",
+	description: "Log in to your MeNow account.",
+});
+
+// Login only checks that fields are filled in.
+// Password rules (length, complexity) belong on the sign-up page.
+const schema = z.object({
+	email: z
+		.string()
+		.min(1, "Enter your email address.")
+		.email("That email doesn’t look right. Check for typos."),
+	password: z.string().min(1, "Enter your password."),
+	remember: z.boolean(),
+});
+
+type Schema = z.output<typeof schema>;
+
+const state = reactive<Schema>({
 	email: "",
 	password: "",
 	remember: false,
@@ -31,41 +47,41 @@ const loginInput = ref({
 
 const showPassword = ref(false);
 const loading = ref(false);
-const errors = ref<{ email?: string; password?: string; form?: string }>({});
+const formError = ref("");
 
-function validate() {
-	const e: typeof errors.value = {};
-	if (!loginInput.value.email) e.email = "Enter your email address.";
-	else if (!/^\S+@\S+\.\S+$/.test(loginInput.value.email))
-		e.email = "That email doesn’t look right. Check for typos.";
-	if (!loginInput.value.password) e.password = "Enter your password.";
-	else if (loginInput.value.password.length < 8)
-		e.password = "Passwords have at least 8 characters.";
-	errors.value = e;
-	return Object.keys(e).length === 0;
-}
-
-async function onSubmit() {
-	if (!validate()) return;
+async function onSubmit(event: FormSubmitEvent<Schema>) {
+	formError.value = "";
 	loading.value = true;
 	try {
 		// TODO: replace with your real endpoint
 		await $fetch("/api/auth/login", {
 			method: "POST",
-			body: loginInput.value,
+			body: event.data,
 		});
 		await navigateTo("/");
-	} catch {
-		errors.value = { form: "Wrong email or password. Try again." };
+	} catch (err: any) {
+		const status = err?.statusCode ?? err?.status;
+		if (status === 401) {
+			formError.value = "Wrong email or password. Try again.";
+		} else if (status === 429) {
+			formError.value = "Too many attempts. Wait a minute and try again.";
+		} else {
+			formError.value = "Something went wrong. Try again in a moment.";
+		}
 	} finally {
 		loading.value = false;
 	}
+}
+
+function onSocialLogin(provider: "github" | "google") {
+	// TODO: replace with your real OAuth route
+	navigateTo(`/api/auth/${provider}`, { external: true });
 }
 </script>
 
 <template>
 	<div
-		class="auth-layout grid min-h-screen bg-background text-foreground lg:grid-cols-2"
+		class="auth-layout grid min-h-dvh bg-background text-foreground lg:grid-cols-2"
 	>
 		<!-- Brand panel (desktop only) -->
 		<aside
@@ -86,10 +102,7 @@ async function onSubmit() {
 				aria-hidden="true"
 			/>
 
-			<NuxtLink
-				to="/"
-				class="relative flex items-center gap-2 text-lg font-semibold tracking-tight"
-			>
+			<NuxtLink to="/" class="relative inline-flex w-fit">
 				<img :src="logo" alt="MeNow" class="h-20 w-auto" />
 			</NuxtLink>
 
@@ -99,12 +112,12 @@ async function onSubmit() {
 				>
 					Write it down once. Find it every time you need it.
 				</blockquote>
-				<figcaption class="text-sm text-primary-foreground/70">
+				<figcaption class="text-sm text-primary-foreground/80">
 					Notes, guides and build logs, all in one place.
 				</figcaption>
 			</figure>
 
-			<p class="relative text-xs text-primary-foreground/60">
+			<p class="relative text-xs text-primary-foreground/80">
 				© {{ new Date().getFullYear() }} MeNow
 			</p>
 		</aside>
@@ -112,6 +125,11 @@ async function onSubmit() {
 		<!-- Form panel -->
 		<main class="flex items-center justify-center px-6 py-12 sm:px-12">
 			<div class="w-full max-w-sm space-y-8">
+				<!-- Logo (mobile only, the brand panel is hidden there) -->
+				<NuxtLink to="/" class="inline-flex lg:hidden">
+					<img :src="logo" alt="MeNow" class="h-12 w-auto" />
+				</NuxtLink>
+
 				<header class="space-y-2">
 					<h1 class="text-2xl font-semibold tracking-tight">
 						Log in to your account
@@ -129,44 +147,24 @@ async function onSubmit() {
 
 				<!-- Social -->
 				<div class="grid grid-cols-2 gap-3">
-					<Button variant="outline" type="button" class="gap-2">
-						<svg
-							viewBox="0 0 24 24"
-							class="size-4"
-							fill="currentColor"
-							aria-hidden="true"
-						>
-							<path
-								d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.59.23 2.76.11 3.05.74.81 1.18 1.83 1.18 3.09 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"
-							/>
-						</svg>
+					<UButton
+						variant="outline"
+						color="neutral"
+						type="button"
+						icon="i-simple-icons-github"
+						@click="onSocialLogin('github')"
+					>
 						GitHub
-					</Button>
-					<Button variant="outline" type="button" class="gap-2">
-						<svg
-							viewBox="0 0 24 24"
-							class="size-4"
-							aria-hidden="true"
-						>
-							<path
-								fill="#4285F4"
-								d="M23.5 12.27c0-.85-.08-1.67-.22-2.45H12v4.64h6.45a5.52 5.52 0 0 1-2.4 3.62v3h3.88c2.27-2.09 3.57-5.17 3.57-8.81Z"
-							/>
-							<path
-								fill="#34A853"
-								d="M12 24c3.24 0 5.96-1.07 7.95-2.91l-3.88-3c-1.07.72-2.45 1.15-4.07 1.15-3.13 0-5.78-2.11-6.73-4.96H1.27v3.1A12 12 0 0 0 12 24Z"
-							/>
-							<path
-								fill="#FBBC05"
-								d="M5.27 14.28a7.2 7.2 0 0 1 0-4.56v-3.1H1.27a12 12 0 0 0 0 10.76l4-3.1Z"
-							/>
-							<path
-								fill="#EA4335"
-								d="M12 4.77c1.76 0 3.35.61 4.6 1.8l3.43-3.43C17.95 1.19 15.23 0 12 0A12 12 0 0 0 1.27 6.62l4 3.1C6.22 6.88 8.87 4.77 12 4.77Z"
-							/>
-						</svg>
+					</UButton>
+					<UButton
+						variant="outline"
+						color="neutral"
+						type="button"
+						icon="i-logos-google-icon"
+						@click="onSocialLogin('google')"
+					>
 						Google
-					</Button>
+					</UButton>
 				</div>
 
 				<div
@@ -178,111 +176,83 @@ async function onSubmit() {
 				</div>
 
 				<!-- Form -->
-				<form class="space-y-5" novalidate @submit.prevent="onSubmit">
-					<p
-						v-if="errors.form"
-						role="alert"
-						class="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive"
-					>
-						{{ errors.form }}
-					</p>
+				<UForm
+					:schema="schema"
+					:state="state"
+					class="space-y-5"
+					@submit="onSubmit"
+				>
+					<UAlert
+						v-if="formError"
+						color="error"
+						variant="subtle"
+						icon="i-lucide-circle-alert"
+						:description="formError"
+					/>
 
-					<div class="space-y-2">
-						<Label for="email">Email</Label>
-						<Input
-							id="email"
-							v-model="loginInput.email"
+					<!-- Email -->
+					<UFormField name="email" label="Email" required>
+						<UInput
+							v-model="state.email"
 							type="email"
 							autocomplete="email"
 							placeholder="you@example.com"
-							:aria-invalid="!!errors.email"
-							:aria-describedby="
-								errors.email ? 'email-error' : undefined
-							"
-							:class="
-								errors.email &&
-								'border-destructive focus-visible:ring-destructive'
-							"
+							class="w-full"
+							autofocus
 						/>
-						<p
-							v-if="errors.email"
-							id="email-error"
-							class="text-sm text-destructive"
-						>
-							{{ errors.email }}
-						</p>
-					</div>
+					</UFormField>
 
-					<div class="space-y-2">
-						<div class="flex items-center justify-between">
-							<Label for="password">Password</Label>
+					<!-- Password -->
+					<UFormField name="password" label="Password" required>
+						<template #hint>
 							<NuxtLink
 								to="/auth/forgot-password"
-								class="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+								class="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
 							>
 								Forgot password?
 							</NuxtLink>
-						</div>
-						<div class="relative">
-							<Input
-								id="password"
-								v-model="loginInput.password"
-								:type="showPassword ? 'text' : 'password'"
-								autocomplete="current-password"
-								class="pr-10"
-								:aria-invalid="!!errors.password"
-								:aria-describedby="
-									errors.password
-										? 'password-error'
-										: undefined
-								"
-								:class="
-									errors.password &&
-									'border-destructive focus-visible:ring-destructive'
-								"
-							/>
-							<button
-								type="button"
-								class="absolute inset-y-0 right-0 grid w-10 place-items-center rounded-r-md text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-								:aria-label="
-									showPassword
-										? 'Hide password'
-										: 'Show password'
-								"
-								:aria-pressed="showPassword"
-								@click="showPassword = !showPassword"
-							>
-								<EyeOff v-if="showPassword" class="size-4" />
-								<Eye v-else class="size-4" />
-							</button>
-						</div>
-						<p
-							v-if="errors.password"
-							id="password-error"
-							class="text-sm text-destructive"
-						>
-							{{ errors.password }}
-						</p>
-					</div>
+						</template>
 
-					<div class="flex items-center gap-2">
-						<Checkbox id="remember" v-model="loginInput.remember" />
-						<Label
-							for="remember"
-							class="cursor-pointer font-normal"
+						<UInput
+							v-model="state.password"
+							:type="showPassword ? 'text' : 'password'"
+							autocomplete="current-password"
+							placeholder="Enter your password"
+							class="w-full"
 						>
-							Keep me logged in on this device
-						</Label>
-					</div>
+							<template #trailing>
+								<UButton
+									type="button"
+									variant="link"
+									color="neutral"
+									size="sm"
+									:icon="
+										showPassword
+											? 'i-lucide-eye-off'
+											: 'i-lucide-eye'
+									"
+									:aria-label="
+										showPassword
+											? 'Hide password'
+											: 'Show password'
+									"
+									@click="showPassword = !showPassword"
+								/>
+							</template>
+						</UInput>
+					</UFormField>
 
-					<Button type="submit" class="w-full" :disabled="loading">
-						<Loader2
-							v-if="loading"
-							class="mr-2 size-4 animate-spin"
-						/>
+					<!-- Remember me -->
+					<UCheckbox
+						v-model="state.remember"
+						label="Keep me logged in on this device"
+					/>
+
+					<!-- Submit -->
+					<UButton type="submit" block :loading="loading">
 						{{ loading ? "Logging in…" : "Log in" }}
-					</Button>
-				</form>
+					</UButton>
+				</UForm>
 
 				<p class="text-center text-xs text-muted-foreground">
 					By logging in, you agree to the

@@ -2,6 +2,17 @@
 /* https://www.shadcndeck.com/shadcn-theme-generator */
 /* https://www.shadcndeck.com/blog/shadcn-color-palette?via=dailydev */
 
+/*
+	Requirements (package.json):
+	- shadcn
+	- tw-animate-css
+	- @tailwindcss/typography
+
+	Fonts are loaded in main.css (Inter + Karla via Google Fonts).
+	Nuxt UI is imported in main.css after this file, and main.css maps
+	--ui-* variables to the tokens defined here.
+*/
+
 @import "tailwindcss";
 @import "shadcn/tailwind.css";
 @import "tw-animate-css";
@@ -10,8 +21,28 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Shadows live in a normal @theme so Tailwind registers them as utilities.
+   Dark mode overrides them in .dark below. */
+@theme {
+	--shadow-2xs: 0px 3px 0px 0px oklch(0.41 0.15 355.69 / 0.09);
+	--shadow-xs: 0px 3px 0px 0px oklch(0.41 0.15 355.69 / 0.09);
+	--shadow-sm:
+		0px 3px 0px 0px oklch(0.41 0.15 355.69 / 0.18),
+		0px 1px 2px -1px oklch(0.41 0.15 355.69 / 0.18);
+	--shadow-md:
+		0px 3px 0px 0px oklch(0.41 0.15 355.69 / 0.18),
+		0px 2px 4px -1px oklch(0.41 0.15 355.69 / 0.18);
+	--shadow-lg:
+		0px 3px 0px 0px oklch(0.41 0.15 355.69 / 0.18),
+		0px 4px 6px -1px oklch(0.41 0.15 355.69 / 0.18);
+	--shadow-xl:
+		0px 3px 0px 0px oklch(0.41 0.15 355.69 / 0.18),
+		0px 8px 10px -1px oklch(0.41 0.15 355.69 / 0.18);
+	--shadow-2xl: 0px 3px 0px 0px oklch(0.41 0.15 355.69 / 0.45);
+}
+
 @theme inline {
-	--font-sans: "Karla", "Inter", sans-serif;
+	--font-sans: "Karla", "Inter", ui-sans-serif, system-ui, sans-serif;
 	--font-heading: var(--font-sans);
 
 	--color-background: var(--background);
@@ -69,8 +100,10 @@
 	--card-foreground: oklch(0.44 0.17 352.39);
 	--popover: oklch(0.98 0.01 339.54);
 	--popover-foreground: oklch(0.44 0.17 352.39);
-	--primary: oklch(0.60 0.24 0.14);
-	--primary-foreground: oklch(1.00 0 0);
+	/* Hue fixed (was 0.14, which is red) and lightness lowered to 0.55
+	   so white text on primary passes AA contrast. */
+	--primary: oklch(0.55 0.24 350.14);
+	--primary-foreground: oklch(1 0 0);
 	--secondary: oklch(0.92 0.07 326.16);
 	--secondary-foreground: oklch(0.44 0.17 352.39);
 	--muted: oklch(0.94 0.04 344.32);
@@ -78,46 +111,27 @@
 	--accent: oklch(0.88 0.08 344.91);
 	--accent-foreground: oklch(0.44 0.17 352.39);
 	--destructive: oklch(0.58 0.19 6.35);
+	--warning: oklch(0.8 0.16 80);
+	--warning-foreground: oklch(0.25 0.05 80);
 	--border: oklch(0.89 0.07 344.42);
 	--input: oklch(0.92 0.07 326.16);
-	--ring: oklch(0.60 0.24 0.14);
-	--chart-1: oklch(0.60 0.24 0.14);
-	--chart-2: oklch(0.60 0.17 345.05);
-	--chart-3: oklch(0.60 0.12 311.81);
-	--chart-4: oklch(0.58 0.12 283.30);
+	--ring: oklch(0.55 0.24 350.14);
+	--chart-1: oklch(0.55 0.24 350.14);
+	--chart-2: oklch(0.6 0.17 345.05);
+	--chart-3: oklch(0.6 0.12 311.81);
+	--chart-4: oklch(0.58 0.12 283.3);
 	--chart-5: oklch(0.65 0.19 267.97);
 	--sidebar: oklch(0.96 0.02 345.85);
 	--sidebar-foreground: oklch(0.44 0.17 352.39);
-	--sidebar-primary: oklch(0.60 0.24 0.14);
-	--sidebar-primary-foreground: oklch(1.00 0 0);
+	--sidebar-primary: oklch(0.55 0.24 350.14);
+	--sidebar-primary-foreground: oklch(1 0 0);
 	--sidebar-accent: oklch(0.88 0.08 344.91);
 	--sidebar-accent-foreground: oklch(0.44 0.17 352.39);
 	--sidebar-border: oklch(0.93 0.04 343.36);
-	--sidebar-ring: oklch(0.60 0.24 0.14);
+	--sidebar-ring: oklch(0.55 0.24 350.14);
 
 	--radius: 0.5rem;
-
-	--shadow-2xs: 0px 3px 0px 0px oklch(0.41 0.15 355.69 / 0.09);
-	--shadow-xs: 0px 3px 0px 0px oklch(0.41 0.15 355.69 / 0.09);
-	--shadow-sm: 0px 3px 0px 0px oklch(0.41 0.15 355.69 / 0.18), 0px 1px 2px -1px oklch(0.41 0.15 355.69 / 0.18);
-	--shadow: 0px 3px 0px 0px oklch(0.41 0.15 355.69 / 0.18), 0px 1px 2px -1px oklch(0.41 0.15 355.69 / 0.18);
-	--shadow-md: 0px 3px 0px 0px oklch(0.41 0.15 355.69 / 0.18), 0px 2px 4px -1px oklch(0.41 0.15 355.69 / 0.18);
-	--shadow-lg: 0px 3px 0px 0px oklch(0.41 0.15 355.69 / 0.18), 0px 4px 6px -1px oklch(0.41 0.15 355.69 / 0.18);
-	--shadow-xl: 0px 3px 0px 0px oklch(0.41 0.15 355.69 / 0.18), 0px 8px 10px -1px oklch(0.41 0.15 355.69 / 0.18);
-	--shadow-2xl: 0px 3px 0px 0px oklch(0.41 0.15 355.69 / 0.45);
 }
-
-
-@layer base {
-	* {
-		@apply border-border outline-ring/50;
-	}
-
-	body {
-		@apply min-h-screen bg-background text-foreground font-sans antialiased;
-	}
-}
-
 
 .dark {
 	--background: oklch(0.18 0.05 313.73);
@@ -135,6 +149,8 @@
 	--accent: oklch(0.36 0.12 325.78);
 	--accent-foreground: oklch(0.86 0.13 326.66);
 	--destructive: oklch(0.65 0.24 7.18);
+	--warning: oklch(0.82 0.15 85);
+	--warning-foreground: oklch(0.2 0.04 85);
 	--border: oklch(0.33 0.12 313.55);
 	--input: oklch(0.32 0.09 319.66);
 	--ring: oklch(0.75 0.23 332.03);
@@ -142,7 +158,7 @@
 	--chart-2: oklch(0.65 0.22 317.64);
 	--chart-3: oklch(0.62 0.22 292.77);
 	--chart-4: oklch(0.61 0.16 278.72);
-	--chart-5: oklch(0.62 0.20 268.05);
+	--chart-5: oklch(0.62 0.2 268.05);
 	--sidebar: oklch(0.19 0.05 311.41);
 	--sidebar-foreground: oklch(0.86 0.13 326.66);
 	--sidebar-primary: oklch(0.75 0.23 332.03);
@@ -154,10 +170,27 @@
 
 	--shadow-2xs: 0 1px 3px 0px oklch(0.65 0.29 328.54 / 0.04);
 	--shadow-xs: 0 1px 3px 0px oklch(0.65 0.29 328.54 / 0.04);
-	--shadow-sm: 0 1px 3px 0px oklch(0.65 0.29 328.54 / 0.08), 0 1px 2px -1px oklch(0.65 0.29 328.54 / 0.08);
-	--shadow: 0 1px 3px 0px oklch(0.65 0.29 328.54 / 0.08), 0 1px 2px -1px oklch(0.65 0.29 328.54 / 0.08);
-	--shadow-md: 0 1px 3px 0px oklch(0.65 0.29 328.54 / 0.08), 0 2px 4px -1px oklch(0.65 0.29 328.54 / 0.08);
-	--shadow-lg: 0 1px 3px 0px oklch(0.65 0.29 328.54 / 0.08), 0 4px 6px -1px oklch(0.65 0.29 328.54 / 0.08);
-	--shadow-xl: 0 1px 3px 0px oklch(0.65 0.29 328.54 / 0.08), 0 8px 10px -1px oklch(0.65 0.29 328.54 / 0.08);
-	--shadow-2xl: 0 1px 3px 0px oklch(0.65 0.29 328.54 / 0.20);
+	--shadow-sm:
+		0 1px 3px 0px oklch(0.65 0.29 328.54 / 0.08),
+		0 1px 2px -1px oklch(0.65 0.29 328.54 / 0.08);
+	--shadow-md:
+		0 1px 3px 0px oklch(0.65 0.29 328.54 / 0.08),
+		0 2px 4px -1px oklch(0.65 0.29 328.54 / 0.08);
+	--shadow-lg:
+		0 1px 3px 0px oklch(0.65 0.29 328.54 / 0.08),
+		0 4px 6px -1px oklch(0.65 0.29 328.54 / 0.08);
+	--shadow-xl:
+		0 1px 3px 0px oklch(0.65 0.29 328.54 / 0.08),
+		0 8px 10px -1px oklch(0.65 0.29 328.54 / 0.08);
+	--shadow-2xl: 0 1px 3px 0px oklch(0.65 0.29 328.54 / 0.2);
+}
+
+@layer base {
+	* {
+		@apply border-border outline-ring/50;
+	}
+
+	body {
+		@apply min-h-dvh bg-background font-sans text-foreground antialiased;
+	}
 }
