@@ -1,3 +1,7 @@
+peerDependencyRules:
+  allowedVersions:
+    "@vee-validate/zod>zod": "4"
+
 allowBuilds:
   esbuild: true
   unrs-resolver: true

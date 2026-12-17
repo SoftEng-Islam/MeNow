@@ -1,8 +1,26 @@
+<!--
+Sign In Page
+
+	Packages used:
+	- @lucide/vue:
+		- URL: https://lucide.dev/docs/vue/
+		- used for icons in the form (eye, eye-off, loader)
+	- zod:
+		- URL: https://www.npmjs.com/package/zod
+		- used for schema validation
+	- @nuxt/schema:
+		- URL: https://nuxt.com/docs/api/composables/define-page-meta
+		- used for defining page metadata
+-->
 <script lang="ts" setup>
-import { Eye, EyeOff, Loader2 } from "lucide-vue-next";
+// Schema for validation
+// import * as z from "zod";
+
+import { Eye, EyeOff, Loader2 } from '@lucide/vue';
 import logo from "~/assets/images/menow-logo.svg";
 definePageMeta({
 	layout: "auth",
+	title: "Sign In",
 });
 
 const loginInput = ref({

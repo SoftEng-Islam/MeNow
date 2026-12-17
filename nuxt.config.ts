@@ -16,6 +16,7 @@ export default defineNuxtConfig({
 		"@nuxtjs/seo",
 		"@vueuse/nuxt",
 		"shadcn-nuxt",
+		'@nuxt/ui'
 	],
 	devtools: { enabled: true },
 	app: {
@@ -27,10 +28,10 @@ export default defineNuxtConfig({
 	},
 	css: ["~/assets/css/main.css"],
 	site: {
-		url: process.env.NUXT_PUBLIC_SITE_URL || "https://openquery.dev",
-		name: "OpenQuery",
+		url: process.env.NUXT_PUBLIC_SITE_URL || "https://menow.now",
+		name: "MeNow",
 		description:
-			"Web development insights, tutorials, and thoughts from Islam Ahmed (@SoftEng)",
+			"Ecomerce platform for buying and selling products online. Discover a wide range of products and enjoy a seamless shopping experience.",
 		defaultLocale: "en",
 		trailingSlash: true,
 	},
@@ -102,6 +103,16 @@ export default defineNuxtConfig({
 	},
 	ogImage: {
 		zeroRuntime: true, // Disables dynamic server-side image generation
+	},
+	components: {
+		dirs: [
+			// Only auto-scan non-ui component directories.
+			// shadcn-nuxt handles app/components/ui via its own registration.
+			{
+				path: "~/components/layout",
+				prefix: "",
+			},
+		],
 	},
 	shadcn: {
 		/**

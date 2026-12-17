@@ -1,7 +1,7 @@
-
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
 @import "./tailwind.css";
+@import "@nuxt/ui";
 @import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
@@ -23,10 +23,11 @@ html {
 }
 
 @layer base {
-  * {
-    @apply border-border outline-ring/50;
+	* {
+		@apply border-border outline-ring/50;
 	}
-  body {
-    @apply bg-background text-foreground;
+
+	body {
+		@apply bg-background text-foreground;
 	}
 }
