@@ -1,17 +1,5 @@
-<!--
-Sign In Page
-
-	Packages used:
-	- @nuxt/ui:
-		- URL: https://ui.nuxt.com/docs/components/form
-		- UForm, UFormField, UInput, UButton, UAlert, UCheckbox and icons
-		- icons: install @iconify-json/lucide, @iconify-json/simple-icons and
-		  @iconify-json/logos so they are bundled locally
-	- zod:
-		- URL: https://www.npmjs.com/package/zod
-		- schema validation (UForm accepts Zod schemas directly)
--->
 <script lang="ts" setup>
+import type { FetchError } from "ofetch";
 import * as z from "zod";
 import type { FormSubmitEvent } from "@nuxt/ui";
 import logo from "~/assets/images/menow-logo.svg";
@@ -50,6 +38,7 @@ const loading = ref(false);
 const formError = ref("");
 
 async function onSubmit(event: FormSubmitEvent<Schema>) {
+	console.log(event);
 	formError.value = "";
 	loading.value = true;
 	try {
@@ -59,8 +48,8 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
 			body: event.data,
 		});
 		await navigateTo("/");
-	} catch (err: any) {
-		const status = err?.statusCode ?? err?.status;
+	} catch (err) {
+		const status = (err as FetchError).statusCode;
 		if (status === 401) {
 			formError.value = "Wrong email or password. Try again.";
 		} else if (status === 429) {

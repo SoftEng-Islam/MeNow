@@ -7,9 +7,9 @@ if (!process.env.DATABASE_URL) {
 	);
 }
 export default defineConfig({
-	out: "./drizzle",
-	schema: "./server/db/schema.ts",
 	dialect: "sqlite",
+	schema: "./server/db/schema.ts",
+	out: "./drizzle",
 	dbCredentials: {
 		url: process.env.DATABASE_URL,
 	},

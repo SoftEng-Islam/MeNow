@@ -16,7 +16,8 @@ export default defineNuxtConfig({
 		"@nuxtjs/seo",
 		"@vueuse/nuxt",
 		"shadcn-nuxt",
-		'@nuxt/ui'
+		'@nuxt/ui',
+		"@pinia/nuxt"
 	],
 	devtools: { enabled: true },
 	app: {
