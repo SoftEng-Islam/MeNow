@@ -1,3 +1,15 @@
+<!--
+Sign In Page
+
+	Components used:
+	- BaseInput (UFormField + UInput, with password toggle)
+	- BaseBtn (UButton wrapper with loading text)
+	- FormError (form-level error banner)
+
+	Packages used:
+	- @nuxt/ui: UForm, UCheckbox and icons
+	- zod: schema validation
+-->
 <script lang="ts" setup>
 import type { FetchError } from "ofetch";
 import * as z from "zod";
@@ -33,12 +45,10 @@ const state = reactive<Schema>({
 	remember: false,
 });
 
-const showPassword = ref(false);
 const loading = ref(false);
 const formError = ref("");
 
 async function onSubmit(event: FormSubmitEvent<Schema>) {
-	console.log(event);
 	formError.value = "";
 	loading.value = true;
 	try {
@@ -136,24 +146,22 @@ function onSocialLogin(provider: "github" | "google") {
 
 				<!-- Social -->
 				<div class="grid grid-cols-2 gap-3">
-					<UButton
+					<BaseBtn
 						variant="outline"
 						color="neutral"
-						type="button"
 						icon="i-simple-icons-github"
 						@click="onSocialLogin('github')"
 					>
 						GitHub
-					</UButton>
-					<UButton
+					</BaseBtn>
+					<BaseBtn
 						variant="outline"
 						color="neutral"
-						type="button"
 						icon="i-logos-google-icon"
 						@click="onSocialLogin('google')"
 					>
 						Google
-					</UButton>
+					</BaseBtn>
 				</div>
 
 				<div
@@ -171,28 +179,28 @@ function onSocialLogin(provider: "github" | "google") {
 					class="space-y-5"
 					@submit="onSubmit"
 				>
-					<UAlert
-						v-if="formError"
-						color="error"
-						variant="subtle"
-						icon="i-lucide-circle-alert"
-						:description="formError"
+					<FormError :message="formError" />
+
+					<BaseInput
+						v-model="state.email"
+						name="email"
+						label="Email"
+						type="email"
+						autocomplete="email"
+						placeholder="you@example.com"
+						autofocus
+						required
 					/>
 
-					<!-- Email -->
-					<UFormField name="email" label="Email" required>
-						<UInput
-							v-model="state.email"
-							type="email"
-							autocomplete="email"
-							placeholder="you@example.com"
-							class="w-full"
-							autofocus
-						/>
-					</UFormField>
-
-					<!-- Password -->
-					<UFormField name="password" label="Password" required>
+					<BaseInput
+						v-model="state.password"
+						name="password"
+						label="Password"
+						type="password"
+						autocomplete="current-password"
+						placeholder="Enter your password"
+						required
+					>
 						<template #hint>
 							<NuxtLink
 								to="/auth/forgot-password"
@@ -201,46 +209,21 @@ function onSocialLogin(provider: "github" | "google") {
 								Forgot password?
 							</NuxtLink>
 						</template>
+					</BaseInput>
 
-						<UInput
-							v-model="state.password"
-							:type="showPassword ? 'text' : 'password'"
-							autocomplete="current-password"
-							placeholder="Enter your password"
-							class="w-full"
-						>
-							<template #trailing>
-								<UButton
-									type="button"
-									variant="link"
-									color="neutral"
-									size="sm"
-									:icon="
-										showPassword
-											? 'i-lucide-eye-off'
-											: 'i-lucide-eye'
-									"
-									:aria-label="
-										showPassword
-											? 'Hide password'
-											: 'Show password'
-									"
-									@click="showPassword = !showPassword"
-								/>
-							</template>
-						</UInput>
-					</UFormField>
-
-					<!-- Remember me -->
 					<UCheckbox
 						v-model="state.remember"
 						label="Keep me logged in on this device"
 					/>
 
-					<!-- Submit -->
-					<UButton type="submit" block :loading="loading">
-						{{ loading ? "Logging in…" : "Log in" }}
-					</UButton>
+					<BaseBtn
+						type="submit"
+						block
+						:loading="loading"
+						loading-text="Logging in…"
+					>
+						Log in
+					</BaseBtn>
 				</UForm>
 
 				<p class="text-center text-xs text-muted-foreground">

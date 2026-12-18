@@ -3,6 +3,7 @@ peerDependencyRules:
     "@vee-validate/zod>zod": "4"
 
 allowBuilds:
+  argon2: set this to true or false
   esbuild: true
   unrs-resolver: true
   vue-demi: true

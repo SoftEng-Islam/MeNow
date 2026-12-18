@@ -16,8 +16,8 @@ export default defineNuxtConfig({
 		"@nuxtjs/seo",
 		"@vueuse/nuxt",
 		"shadcn-nuxt",
-		'@nuxt/ui',
-		"@pinia/nuxt"
+		"@nuxt/ui",
+		"@pinia/nuxt",
 	],
 	devtools: { enabled: true },
 	app: {
@@ -113,6 +113,8 @@ export default defineNuxtConfig({
 				path: "~/components/layout",
 				prefix: "",
 			},
+			{ path: "~/components/auth", pathPrefix: false },
+			"~/components",
 		],
 	},
 	shadcn: {
