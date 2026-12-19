@@ -4,66 +4,76 @@ import { fileURLToPath } from "node:url";
 import tailwindcss from "@tailwindcss/vite";
 
 export default defineNuxtConfig({
+	/* ------------------------------------------------------------------ */
+	/* Core                                                               */
+	/* ------------------------------------------------------------------ */
+	compatibilityDate: "2025-07-15",
+	devtools: { enabled: true },
+
 	modules: [
+		// Order matters: i18n and SEO (which includes the sitemap) must come before content.
+		"@nuxtjs/i18n", // keep before @nuxtjs/seo
+		"@nuxtjs/seo",
+		"@nuxt/content",
+
+		// Everything else, alphabetical
 		"@nuxt/eslint",
 		"@nuxt/fonts",
 		"@nuxt/hints",
 		"@nuxt/icon",
 		"@nuxt/image",
+		"@nuxt/ui",
 		"@nuxtjs/better-auth",
 		"@nuxtjs/color-mode",
-		"@nuxtjs/i18n",
-		"@nuxtjs/seo",
+		"@pinia/nuxt",
 		"@vueuse/nuxt",
 		"shadcn-nuxt",
-		"@nuxt/ui",
-		"@pinia/nuxt",
 	],
-	devtools: { enabled: true },
-	app: {
-		pageTransition: { name: "page", mode: "out-in" },
-		baseURL: process.env.NUXT_APP_BASE_URL || "/",
-	},
+
 	alias: {
-		"@lib": fileURLToPath(new URL("./lib", import.meta.url)),
+		"@lib": fileURLToPath(new URL("./app/lib", import.meta.url)),
 	},
 	css: ["~/assets/css/main.css"],
-	site: {
-		url: process.env.NUXT_PUBLIC_SITE_URL || "https://menow.now",
-		name: "MeNow",
-		description:
-			"Ecomerce platform for buying and selling products online. Discover a wide range of products and enjoy a seamless shopping experience.",
-		defaultLocale: "en",
-		trailingSlash: true,
+
+	app: {
+		baseURL: process.env.NUXT_APP_BASE_URL || "/",
+		pageTransition: { name: "page", mode: "out-in" },
 	},
+
+	/* ------------------------------------------------------------------ */
+	/* Components                                                         */
+	/* ------------------------------------------------------------------ */
+	components: {
+		dirs: [
+			// Only auto-scan non-ui component directories.
+			// shadcn-nuxt handles app/components/ui via its own registration.
+			{ path: "~/components/layout", prefix: "" },
+			{ path: "~/components/auth", pathPrefix: false },
+			"~/components",
+		],
+	},
+
+	shadcn: {
+		// Prefix for all imported components (default: "Ui")
+		prefix: "",
+		// Directory the components live in (respects Nuxt aliases)
+		// https://nuxt.com/docs/api/nuxt-config#alias
+		componentDir: "@/components/ui",
+	},
+
+	/* ------------------------------------------------------------------ */
+	/* UI, theme and fonts                                                */
+	/* ------------------------------------------------------------------ */
 	colorMode: {
 		preference: "dark",
 		classSuffix: "",
 	},
+
 	icon: {
 		serverBundle: false,
 	},
-	routeRules: {
-		"/": { prerender: true },
-		"/products/**": { swr: 3600, cache: { varies: ["accept"] } },
-		"/blog/**": { isr: false },
-		"/admin/**": { ssr: false, robots: false },
-		"/api/**": { cors: true },
-		"/old-page": { redirect: "/new-page" },
-	},
-	compatibilityDate: "2025-07-15",
-	vite: {
-		plugins: [tailwindcss()],
-		optimizeDeps: {
-			include: ["@unhead/schema-org/vue"],
-		},
-	},
-	eslint: {
-		config: {
-			stylistic: false,
-		},
-	},
-	// This configuration tells the module not to reach out to the internet
+
+	// Fonts come from npm packages, so the module doesn't reach out to the internet
 	fonts: {
 		defaults: {
 			weights: [400],
@@ -92,8 +102,24 @@ export default defineNuxtConfig({
 				global: true,
 				weights: [400, 700],
 			},
+			{
+				name: "DM Sans",
+				provider: "google",
+				global: true,
+				weights: [400, 500, 700],
+			},
+			{
+				name: "Space Grotesk",
+				provider: "google",
+				global: true,
+				weights: [500, 600, 700],
+			},
 		],
 	},
+
+	/* ------------------------------------------------------------------ */
+	/* i18n                                                               */
+	/* ------------------------------------------------------------------ */
 	i18n: {
 		locales: [
 			{ code: "en", language: "en-US", name: "English", dir: "ltr" },
@@ -102,33 +128,48 @@ export default defineNuxtConfig({
 		defaultLocale: "en",
 		strategy: "prefix_except_default",
 	},
+
+	/* ------------------------------------------------------------------ */
+	/* SEO                                                                */
+	/* ------------------------------------------------------------------ */
+	site: {
+		url: process.env.NUXT_PUBLIC_SITE_URL || "https://menow.now",
+		name: "MeNow",
+		description:
+			"E-commerce platform for buying and selling products online. Discover a wide range of products and enjoy a seamless shopping experience.",
+		defaultLocale: "en",
+		trailingSlash: true,
+	},
+
 	ogImage: {
 		zeroRuntime: true, // Disables dynamic server-side image generation
 	},
-	components: {
-		dirs: [
-			// Only auto-scan non-ui component directories.
-			// shadcn-nuxt handles app/components/ui via its own registration.
-			{
-				path: "~/components/layout",
-				prefix: "",
-			},
-			{ path: "~/components/auth", pathPrefix: false },
-			"~/components",
-		],
+
+	/* ------------------------------------------------------------------ */
+	/* Routing and rendering                                              */
+	/* ------------------------------------------------------------------ */
+	routeRules: {
+		"/": { prerender: true },
+		"/products/**": { swr: 3600, cache: { varies: ["accept"] } },
+		"/blog/**": { isr: false },
+		"/admin/**": { ssr: false, robots: false },
+		"/api/**": { cors: true },
+		"/old-page": { redirect: "/new-page" },
 	},
-	shadcn: {
-		/**
-		 * Prefix for all the imported component.
-		 * @default "Ui"
-		 */
-		prefix: "",
-		/**
-		 * Directory that the component lives in.
-		 * Will respect the Nuxt aliases.
-		 * @link https://nuxt.com/docs/api/nuxt-config#alias
-		 * @default "@/components/ui"
-		 */
-		componentDir: "@/components/ui",
+
+	/* ------------------------------------------------------------------ */
+	/* Build and tooling                                                  */
+	/* ------------------------------------------------------------------ */
+	vite: {
+		plugins: [tailwindcss()],
+		optimizeDeps: {
+			include: ["@unhead/schema-org/vue"],
+		},
+	},
+
+	eslint: {
+		config: {
+			stylistic: false,
+		},
 	},
 });

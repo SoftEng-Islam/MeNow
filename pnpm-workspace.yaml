@@ -3,7 +3,7 @@ peerDependencyRules:
     "@vee-validate/zod>zod": "4"
 
 allowBuilds:
-  argon2: set this to true or false
+  argon2: true
   esbuild: true
   unrs-resolver: true
   vue-demi: true
@@ -18,8 +18,3 @@ minimumReleaseAgeExclude:
   - '@better-auth/telemetry@1.7.13'
   - '@nuxtjs/better-auth@0.3.13'
   - better-auth@1.7.13
-
-onlyBuiltDependencies:
-  - esbuild
-  - unrs-resolver
-  - vue-demi
