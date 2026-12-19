@@ -12,6 +12,7 @@ import {
 	StoreIcon,
 } from "lucide-vue-next";
 import type { Colorway, Shoe } from "~/lib/shoes";
+import { sellerSlug } from "~/lib/sellers";
 import { Button } from "@/components/ui/button";
 
 const props = defineProps<{
@@ -19,6 +20,9 @@ const props = defineProps<{
 	colorway: Colorway;
 	size: number | null;
 }>();
+
+const sellerName = computed(() => props.shoe.seller ?? "MeNow Official");
+const sellerHref = computed(() => `/e-commerce/seller/${sellerSlug(sellerName.value)}`);
 
 const cart = useCartStore();
 const wishlist = useWishlistStore();
@@ -93,7 +97,10 @@ function report() {
 				<ShieldCheckIcon class="h-4 w-4 text-primary" /> 2-year sole warranty
 			</p>
 			<p class="mt-3 flex items-center gap-2 border-t border-border pt-3 text-xs text-muted-foreground">
-				<StoreIcon class="h-4 w-4" /> Sold by <span class="font-semibold text-foreground">MeNow</span>
+				<StoreIcon class="h-4 w-4" /> Sold by
+				<NuxtLink :to="sellerHref" class="font-semibold text-foreground hover:text-primary hover:underline">
+					{{ sellerName }}
+				</NuxtLink>
 				· Fulfilled by MeNow FC
 			</p>
 		</div>

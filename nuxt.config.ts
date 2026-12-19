@@ -50,6 +50,7 @@ export default defineNuxtConfig({
 			{ path: "~/components/layout", prefix: "" },
 			{ path: "~/components/auth", pathPrefix: false },
 			{ path: "~/components/checkout", pathPrefix: false },
+			{ path: "~/components/seller", pathPrefix: false },
 			"~/components",
 		],
 	},
