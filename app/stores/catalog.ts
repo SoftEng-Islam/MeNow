@@ -1,5 +1,10 @@
 import { defineStore } from "pinia";
 import { shoes, type Shoe, type ShoeGender, type ShoeTag } from "~/lib/shoes";
+import {
+	productsForSeller,
+	sellerBySlug as findSellerBySlug,
+	type Seller,
+} from "~/lib/sellers";
 
 export type CatalogTab = "all" | "new" | "bestseller" | "sale";
 
@@ -45,9 +50,33 @@ export const useCatalogStore = defineStore("catalog", () => {
 	}
 
 	const recentlyViewed = useLocalStorage<string[]>("menow-recently-viewed", []);
+	const followedSellers = useLocalStorage<string[]>("menow-followed-sellers", []);
 
 	function recordView(id: string) {
 		recentlyViewed.value = [id, ...recentlyViewed.value.filter(v => v !== id)].slice(0, 8);
+	}
+
+	function sellerBySlug(slug: string): Seller | undefined {
+		return findSellerBySlug(slug);
+	}
+
+	function sellerProducts(slug: string): Shoe[] {
+		const seller = sellerBySlug(slug);
+		return seller ? productsForSeller(seller) : [];
+	}
+
+	function isFollowingSeller(slug: string) {
+		return followedSellers.value.includes(slug);
+	}
+
+	function toggleFollowSeller(slug: string) {
+		followedSellers.value = isFollowingSeller(slug)
+			? followedSellers.value.filter(value => value !== slug)
+			: [...followedSellers.value, slug];
+	}
+
+	function followerCount(seller: Seller) {
+		return seller.followers + (isFollowingSeller(seller.slug) ? 1 : 0);
 	}
 
 	function hydrate() {
@@ -62,10 +91,16 @@ export const useCatalogStore = defineStore("catalog", () => {
 		products,
 		filteredProducts,
 		recentlyViewed,
+		followedSellers,
 		setTab,
 		setGender,
 		setColor,
 		recordView,
+		sellerBySlug,
+		sellerProducts,
+		isFollowingSeller,
+		toggleFollowSeller,
+		followerCount,
 		hydrate,
 	};
 });
