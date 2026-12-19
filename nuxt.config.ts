@@ -49,6 +49,7 @@ export default defineNuxtConfig({
 			// shadcn-nuxt handles app/components/ui via its own registration.
 			{ path: "~/components/layout", prefix: "" },
 			{ path: "~/components/auth", pathPrefix: false },
+			{ path: "~/components/checkout", pathPrefix: false },
 			"~/components",
 		],
 	},
@@ -153,6 +154,7 @@ export default defineNuxtConfig({
 		"/products/**": { swr: 3600, cache: { varies: ["accept"] } },
 		"/blog/**": { isr: false },
 		"/admin/**": { ssr: false, robots: false },
+		"/checkout": { ssr: false },
 		"/api/**": { cors: true },
 		"/old-page": { redirect: "/new-page" },
 	},

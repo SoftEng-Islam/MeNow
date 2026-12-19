@@ -15,7 +15,9 @@ import type { Component } from "vue";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 
-const props = defineProps<{ order: Order }>();
+const props = withDefaults(defineProps<{ order: Order; detailLink?: boolean }>(), {
+	detailLink: true,
+});
 
 const cart = useCartStore();
 const toast = useToast();
@@ -59,9 +61,14 @@ function refundDetails() {
 		<!-- order header -->
 		<div class="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
 			<div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
-				<NuxtLink :to="`/orders/${order.id}`" class="font-semibold hover:text-primary">
+				<NuxtLink
+					v-if="props.detailLink"
+					:to="`/orders/${order.id}`"
+					class="font-semibold hover:text-primary"
+				>
 					Order {{ order.id }}
 				</NuxtLink>
+				<span v-else class="font-semibold">Order {{ order.id }}</span>
 				<span class="text-muted-foreground">Placed on {{ orderDate(order.placedAt) }}</span>
 				<span class="font-semibold">Total ${{ orderTotal(order).toFixed(2) }}</span>
 			</div>
