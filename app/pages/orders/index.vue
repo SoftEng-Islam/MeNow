@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { PackageIcon, RotateCcwIcon } from "lucide-vue-next";
 import { orders, type Order } from "~/lib/orders";
+import type { PlacedOrder } from "~/stores/checkout";
 
 useSeoMeta({ title: "Your Orders — MeNow" });
 
 const route = useRoute();
 const router = useRouter();
+const placedOrders = useLocalStorage<PlacedOrder[]>("menow-placed-orders", [], { initOnMounted: true });
 
 const tab = computed<"orders" | "returns">(() =>
 	route.query.tab === "returns" ? "returns" : "orders",
@@ -15,7 +17,26 @@ function setTab(t: "orders" | "returns") {
 	router.replace({ query: { ...route.query, tab: t === "returns" ? "returns" : undefined } });
 }
 
-const orderList = computed(() => orders.filter(o => o.status !== "returned" && o.status !== "cancelled"));
+const placedAsOrders = computed<Order[]>(() =>
+	placedOrders.value.map(order => ({
+		id: order.id,
+		placedAt: order.placedAt,
+		status: "processing" as const,
+		total: order.total,
+		items: order.items.map(item => ({
+			productId: item.productId,
+			size: item.size,
+			qty: item.qty,
+			price: item.price,
+		})),
+	})),
+);
+
+const orderList = computed(() => [
+	...placedAsOrders.value,
+	...orders.filter(o => o.status !== "returned" && o.status !== "cancelled"),
+]);
+const placedOrderIds = computed(() => new Set(placedOrders.value.map(o => o.id)));
 const returnList = computed<Order[]>(() => orders.filter(o => o.status === "returned" || o.status === "cancelled"));
 </script>
 
@@ -50,7 +71,12 @@ const returnList = computed<Order[]>(() => orders.filter(o => o.status === "retu
 
 		<!-- orders -->
 		<div v-if="tab === 'orders'" v-auto-animate class="mt-6 space-y-4">
-			<OrderCard v-for="o in orderList" :key="o.id" :order="o" />
+			<OrderCard
+				v-for="o in orderList"
+				:key="o.id"
+				:order="o"
+				:detail-link="!placedOrderIds.has(o.id)"
+			/>
 			<div
 				v-if="!orderList.length"
 				class="flex flex-col items-center gap-3 rounded-3xl border border-dashed border-border bg-card/50 px-6 py-16 text-center"

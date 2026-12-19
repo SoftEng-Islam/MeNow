@@ -1,4 +1,4 @@
-import { defineStore } from "pinia";
+import { defineStore, skipHydrate } from "pinia";
 import { productAddOns, shoeById, type Shoe } from "~/lib/shoes";
 
 export interface CartItem {
@@ -14,7 +14,7 @@ export interface CartLineItem extends CartItem {
 }
 
 export const useCartStore = defineStore("cart", () => {
-	const items = useLocalStorage<CartItem[]>("menow-cart", []);
+	const items = skipHydrate(useLocalStorage<CartItem[]>("menow-cart", []));
 
 	const count = computed(() => items.value.reduce((sum, i) => sum + i.qty, 0));
 

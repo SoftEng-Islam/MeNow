@@ -20,6 +20,7 @@ export interface Order {
 	placedAt: string; // ISO date
 	items: OrderItem[];
 	status: OrderStatus;
+	total?: number;
 	carrier?: string;
 	tracking?: string;
 	returnReason?: string;
@@ -71,7 +72,7 @@ export const orders: Order[] = [
 	},
 ];
 
-export const orderTotal = (o: Order) => o.items.reduce((s, i) => s + i.price * i.qty, 0);
+export const orderTotal = (o: Order) => o.total ?? o.items.reduce((s, i) => s + i.price * i.qty, 0);
 
 export const orderDate = (iso: string) =>
 	new Date(iso).toLocaleDateString(undefined, {

@@ -1,4 +1,4 @@
-import { defineStore } from "pinia";
+import { defineStore, skipHydrate } from "pinia";
 import { notifications as seed } from "~/lib/shoes";
 
 export interface AppNotification {
@@ -11,7 +11,9 @@ export interface AppNotification {
 }
 
 export const useNotificationsStore = defineStore("notifications", () => {
-	const items = useLocalStorage<AppNotification[]>("menow-notifications", seed as AppNotification[]);
+	const items = skipHydrate(
+		useLocalStorage<AppNotification[]>("menow-notifications", seed as AppNotification[]),
+	);
 
 	const unreadCount = computed(() => items.value.filter(n => !n.read).length);
 

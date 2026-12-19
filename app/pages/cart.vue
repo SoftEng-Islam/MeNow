@@ -8,7 +8,6 @@ useSeoMeta({ title: "Shopping Cart — MeNow" });
 
 const cart = useCartStore();
 const catalog = useCatalogStore();
-const toast = useToast();
 
 const promoInput = ref("");
 const promoError = ref("");
@@ -34,22 +33,22 @@ function applyPromo() {
 }
 
 function checkout() {
-	toast.add({
-		title: "Checkout is a demo",
-		description: `${cart.count} item${cart.count === 1 ? "" : "s"} · $${(cart.subtotal - discount.value).toFixed(2)} — payment isn't wired up yet.`,
+	navigateTo({
+		path: "/checkout",
+		query: appliedPromo.value ? { promo: appliedPromo.value } : {},
 	});
 }
 
 // recommendations: bestsellers not already in the cart
 const recommendations = computed(() => {
-	const inCart = new Set(cart.items.value.map(i => i.productId));
+	const inCart = new Set(cart.items.map(i => i.productId));
 	return shoes.filter(s => !inCart.has(s.id)).slice(0, 10);
 });
 
 const recentlyViewed = computed(() =>
 	catalog.recentlyViewed
 		.map(id => shoeById(id))
-		.filter((s): s is NonNullable<typeof s> => !!s && !cart.items.value.some(i => i.productId === s.id)),
+		.filter((s): s is NonNullable<typeof s> => !!s && !cart.items.some(i => i.productId === s.id)),
 );
 </script>
 
